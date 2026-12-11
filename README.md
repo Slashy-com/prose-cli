@@ -9,7 +9,7 @@ The first npm release is in development. The commands below describe that releas
 Requires Node.js 22 or later. Browser sign-in also requires an operating system credential store.
 
 ```sh
-npm install -g @slashy/prose
+npm install -g @slashy-labs/prose
 prose login
 prose write --prompt 'Make this warmer. Keep Tuesday and $450.' --input draft.txt --reference sample.txt
 ```
