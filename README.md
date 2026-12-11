@@ -16,7 +16,7 @@ Use `--input -` for stdin. Repeat `--reference` for up to five local text files 
 
 For Claude Code and Codex, install the [Prose CLI skill](skills/prose-cli/SKILL.md) in the skills directory your agent uses.
 
-[Prose API docs](https://labs.slashy.com/docs) · [Prose MCP](https://labs.slashy.com/docs/guides/mcp)
+[CLI quickstart](https://labs.slashy.com/docs/guides/cli) · [Prose API docs](https://labs.slashy.com/docs) · [Prose MCP](https://labs.slashy.com/docs/guides/mcp)
 
 ## Contributing
 
