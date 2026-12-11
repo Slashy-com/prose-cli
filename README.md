@@ -6,7 +6,7 @@ The first npm release is in development. The commands below describe that releas
 
 ## Quickstart
 
-Requires Node.js 22 or later. Browser sign-in also requires an operating system credential store.
+Requires Node.js 22.15 or later. Browser sign-in also requires an operating system credential store.
 
 ```sh
 npm install -g @slashy/prose

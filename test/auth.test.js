@@ -30,7 +30,12 @@ test("browser login verifies state, exchanges a PKCE code, refreshes, and revoke
     t.after(() => { process.env.SLASHY_API_KEY = original; });
   }
 
-  let browserFlow;
+  let resolveBrowser;
+  let rejectBrowser;
+  const browserFlow = new Promise((resolve, reject) => {
+    resolveBrowser = resolve;
+    rejectBrowser = reject;
+  });
   let authorize;
   function visit(url) {
     return new Promise((resolve, reject) => {
@@ -43,7 +48,7 @@ test("browser login verifies state, exchanges a PKCE code, refreshes, and revoke
 
   t.mock.method(childProcess, "spawn", (command, args) => {
     authorize = new URL(args.at(-1));
-    browserFlow = (async () => {
+    void (async () => {
       assert.equal(authorize.origin, "https://labs.slashy.com");
       assert.equal(authorize.pathname, "/oauth/authorize");
       assert.equal(authorize.searchParams.get("code_challenge_method"), "S256");
@@ -54,7 +59,13 @@ test("browser login verifies state, exchanges a PKCE code, refreshes, and revoke
       assert.equal(await visit(callback), 404);
       callback.searchParams.set("state", authorize.searchParams.get("state"));
       assert.equal(await visit(callback), 200);
-    })();
+    })().then(resolveBrowser, async (error) => {
+      // End the loopback server on failure so a broken test cannot hang for five minutes.
+      const callback = new URL(authorize.searchParams.get("redirect_uri"));
+      callback.search = new URLSearchParams({ error: "access_denied", state: authorize.searchParams.get("state") });
+      rejectBrowser(error);
+      await visit(callback).catch(() => {});
+    });
     return Object.assign(new EventEmitter(), { unref() {} });
   });
   syncBuiltinESMExports();
@@ -90,8 +101,7 @@ test("browser login verifies state, exchanges a PKCE code, refreshes, and revoke
   t.mock.method(console, "error", () => {});
 
   const { login, authorization, logout } = await import("../lib/auth.js");
-  await login();
-  await browserFlow;
+  await Promise.all([login(), browserFlow]);
   assert.equal(await authorization(), "refreshed");
   assert.equal(await authorization(), "refreshed");
   assert.deepEqual(grants, ["authorization_code", "refresh_token"]);
