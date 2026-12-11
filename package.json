@@ -1,0 +1,34 @@
+{
+  "name": "@slashy/prose",
+  "version": "0.1.0",
+  "description": "Write and revise with Prose from your terminal.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Slashy-com/prose-cli.git"
+  },
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Slashy-com/prose-cli/issues"
+  },
+  "homepage": "https://github.com/Slashy-com/prose-cli#readme",
+  "bin": {
+    "prose": "bin/prose.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@napi-rs/keyring": "2.1.2"
+  },
+  "files": [
+    "bin/prose.js",
+    "lib/auth.js",
+    "skills/prose-cli/SKILL.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}
