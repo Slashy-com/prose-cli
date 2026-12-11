@@ -2,8 +2,6 @@
 
 Draft from notes or revise existing writing with [Prose](https://labs.slashy.com/prose) from your terminal. Sign in through your browser to use your existing Prose credits, or use an API key for automation.
 
-The first npm release is in development. The commands below describe that release.
-
 ## Quickstart
 
 Requires Node.js 22 or later. Browser sign-in also requires an operating system credential store.
