@@ -64,6 +64,7 @@ test("browser login verifies state, exchanges a PKCE code, refreshes, and revoke
   });
 
   const grants = [];
+  let refreshResponse;
   t.mock.method(globalThis, "fetch", async (url, options) => {
     assert.equal(options.redirect, "error");
     if (url.endsWith("/oauth/revoke")) {
@@ -83,6 +84,7 @@ test("browser login verifies state, exchanges a PKCE code, refreshes, and revoke
       return Response.json({ access_token: "initial", refresh_token: "initial-session", expires_in: 30 });
     }
     assert.equal(options.body.get("refresh_token"), "initial-session");
+    if (refreshResponse) return refreshResponse;
     return Response.json({ access_token: "refreshed", refresh_token: "refreshed-session", expires_in: 3600 });
   });
   t.mock.method(console, "error", () => {});
@@ -95,4 +97,12 @@ test("browser login verifies state, exchanges a PKCE code, refreshes, and revoke
   assert.deepEqual(grants, ["authorization_code", "refresh_token"]);
   await logout();
   await assert.rejects(authorization(), /Run prose login/);
+
+  credential.value = JSON.stringify({ accessToken: "expired", refreshToken: "initial-session", expiresAt: 0 });
+  refreshResponse = new Response("<html>Service unavailable</html>", { status: 503 });
+  await assert.rejects(authorization(), /Sign-in could not be completed/);
+
+  refreshResponse = Response.json({ access_token: "no-rotation", expires_in: 3600 });
+  assert.equal(await authorization(), "no-rotation");
+  assert.equal(JSON.parse(credential.value).refreshToken, "initial-session");
 });
