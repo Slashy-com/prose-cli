@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "slashy-live-api-key"
+description = "Slashy live API key"
+regex = '''\bslsh_live_[A-Za-z0-9_-]{8,}_[A-Za-z0-9_-]{40,}\b'''
+keywords = ["slsh_live_"]
