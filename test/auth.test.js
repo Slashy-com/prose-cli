@@ -3,31 +3,26 @@ import { createHash } from "node:crypto";
 import { get } from "node:http";
 import childProcess from "node:child_process";
 import { EventEmitter } from "node:events";
-import * as moduleApi from "node:module";
-
-const { registerHooks, syncBuiltinESMExports } = moduleApi;
+import { register, syncBuiltinESMExports } from "node:module";
 import test from "node:test";
 
-test("browser login verifies state, exchanges a PKCE code, refreshes, and revokes", {
-  skip: !registerHooks && "The mock module loader requires Node 22.15 or later.",
-}, async (t) => {
+test("browser login verifies state, exchanges a PKCE code, refreshes, and revokes", async (t) => {
   const credential = { value: null };
   globalThis.proseTestCredential = credential;
-  const hooks = registerHooks({
-    resolve(specifier, context, nextResolve) {
+  const mockKeyring = `export class Entry {
+    getPassword() { return globalThis.proseTestCredential.value; }
+    setPassword(value) { globalThis.proseTestCredential.value = value; }
+    deletePassword() { globalThis.proseTestCredential.value = null; }
+  }`;
+  const moduleUrl = `data:text/javascript,${encodeURIComponent(mockKeyring)}`;
+  const loader = `
+    export async function resolve(specifier, context, nextResolve) {
       if (specifier !== "@napi-rs/keyring") return nextResolve(specifier, context);
-      const source = `export class Entry {
-        getPassword() { return globalThis.proseTestCredential.value; }
-        setPassword(value) { globalThis.proseTestCredential.value = value; }
-        deletePassword() { globalThis.proseTestCredential.value = null; }
-      }`;
-      return { url: `data:text/javascript,${encodeURIComponent(source)}`, shortCircuit: true };
-    },
-  });
-  t.after(() => {
-    hooks.deregister();
-    delete globalThis.proseTestCredential;
-  });
+      return { url: ${JSON.stringify(moduleUrl)}, shortCircuit: true };
+    }
+  `;
+  register(`data:text/javascript,${encodeURIComponent(loader)}`, import.meta.url);
+  t.after(() => { delete globalThis.proseTestCredential; });
   if (process.env.SLASHY_API_KEY !== undefined) {
     const original = process.env.SLASHY_API_KEY;
     delete process.env.SLASHY_API_KEY;
@@ -80,7 +75,9 @@ test("browser login verifies state, exchanges a PKCE code, refreshes, and revoke
 
   const grants = [];
   let refreshResponse;
-  t.mock.method(globalThis, "fetch", async (url, options) => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  globalThis.fetch = async (url, options) => {
     assert.equal(options.redirect, "error");
     if (url.endsWith("/oauth/revoke")) {
       assert.equal(options.body.get("token"), "refreshed-session");
@@ -101,7 +98,7 @@ test("browser login verifies state, exchanges a PKCE code, refreshes, and revoke
     assert.equal(options.body.get("refresh_token"), "initial-session");
     if (refreshResponse) return refreshResponse;
     return Response.json({ access_token: "refreshed", refresh_token: "refreshed-session", expires_in: 3600 });
-  });
+  };
   t.mock.method(console, "error", () => {});
 
   const { login, authorization, logout } = await import("../lib/auth.js");
