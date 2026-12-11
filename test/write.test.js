@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const cli = new URL("../bin/prose.js", import.meta.url);
 const preload = `
@@ -31,7 +32,7 @@ function runWrite(t, env = {}) {
   writeFileSync(sample, "Quick heads up.");
   return spawnSync(process.execPath, [
     "--import", `data:text/javascript,${encodeURIComponent(preload)}`,
-    cli.pathname, "write", "--prompt", "Keep Tuesday.", "--input", "-", "--reference", sample,
+    fileURLToPath(cli), "write", "--prompt", "Keep Tuesday.", "--input", "-", "--reference", sample,
   ], {
     env: { ...process.env, SLASHY_API_KEY: "test-only", ...env },
     input: "Launch is Tuesday.",
