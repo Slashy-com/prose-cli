@@ -1,5 +1,5 @@
 {
-  "name": "@slashy/prose",
+  "name": "@slashy-labs/prose",
   "version": "0.1.0",
   "description": "Write and revise with Prose from your terminal.",
   "scripts": {
