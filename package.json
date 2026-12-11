@@ -18,7 +18,7 @@
     "prose": "bin/prose.js"
   },
   "engines": {
-    "node": ">=22.15"
+    "node": ">=22"
   },
   "dependencies": {
     "@napi-rs/keyring": "2.1.2"

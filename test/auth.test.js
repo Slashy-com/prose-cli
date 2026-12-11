@@ -3,10 +3,14 @@ import { createHash } from "node:crypto";
 import { get } from "node:http";
 import childProcess from "node:child_process";
 import { EventEmitter } from "node:events";
-import { registerHooks, syncBuiltinESMExports } from "node:module";
+import * as moduleApi from "node:module";
+
+const { registerHooks, syncBuiltinESMExports } = moduleApi;
 import test from "node:test";
 
-test("browser login verifies state, exchanges a PKCE code, refreshes, and revokes", async (t) => {
+test("browser login verifies state, exchanges a PKCE code, refreshes, and revokes", {
+  skip: !registerHooks && "The mock module loader requires Node 22.15 or later.",
+}, async (t) => {
   const credential = { value: null };
   globalThis.proseTestCredential = credential;
   const hooks = registerHooks({
