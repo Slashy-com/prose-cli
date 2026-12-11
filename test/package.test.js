@@ -8,6 +8,7 @@ test("npm includes exactly the CLI, skill, and package metadata", () => {
   ], { encoding: "utf8" });
   const [{ files }] = JSON.parse(output);
   assert.deepEqual(files.map(({ path }) => path).sort(), [
+    "LICENSE",
     "README.md",
     "bin/prose.js",
     "lib/auth.js",
